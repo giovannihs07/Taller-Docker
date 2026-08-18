@@ -42,12 +42,12 @@ export default function DashboardPage() {
       setFoundUser(result);
     } catch (err) {
       const message = err.status === 409
-        ? 'El usuario no existe o las credenciales son inválidas.'
+        ? `No se encontró ningún usuario con el email: ${email.trim()}.`
         : err.status === 403
           ? 'No tienes permisos para consultar usuarios. Inicia sesión como administrador.'
-          : 'El usuario no existe o las credenciales son inválidas.';
+          : `No se encontró ningún usuario con el email: ${email.trim()}.`;
 
-      showAlert('error', 'No se pudo consultar', message);
+      showAlert('error', 'Usuario no encontrado', message);
     } finally {
       setLoading(false);
     }
