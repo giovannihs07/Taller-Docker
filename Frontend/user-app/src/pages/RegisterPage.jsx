@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import { userService } from '../api/userService';
 import AppLayout from '../components/layout/AppLayout';
-import Alert from '../components/ui/Alert';
 import Button from '../components/ui/Button';
 import FormCard from '../components/ui/FormCard';
 import Input from '../components/ui/Input';
@@ -21,36 +21,49 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+
+  const showAlert = (icon, title, text) => {
+    Swal.fire({
+      icon,
+      title,
+      text,
+      confirmButtonColor: '#3b82f6',
+      background: '#1e293b',
+      color: '#f8fafc',
+      customClass: {
+        popup: 'sweetalert2-popup',
+        confirmButton: 'sweetalert2-confirm-btn',
+      },
+      didOpen: () => {
+        document.querySelector('.swal2-popup').style.borderRadius = '18px';
+      },
+    });
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    setError('');
-    setSuccess('');
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
-    setError('');
-    setSuccess('');
 
     try {
       const created = await userService.register(form);
-      setSuccess(`Usuario "${created.userName}" registrado correctamente. Ya puedes iniciar sesión.`);
       setForm(initialForm);
-
-      setTimeout(() => navigate('/login'), 2000);
+      showAlert('success', 'Registro exitoso', `¡Usuario "${created.userName}" registrado correctamente!`);
+      setTimeout(() => navigate('/login'), 1800);
     } catch (err) {
+      let message = 'No se pudo completar el registro.';
+
       if (err.status === 409) {
-        setError(err.message || 'El usuario ya existe (email o cédula duplicados).');
+        message = err.message || 'El usuario ya existe (email o cédula duplicados).';
       } else if (err.status === 400 && err.details) {
-        setError(Object.values(err.details).join('. '));
-      } else {
-        setError(err.message || 'No se pudo completar el registro.');
+        message = Object.values(err.details).join('. ');
       }
+
+      showAlert('error', 'No se pudo registrar', message);
     } finally {
       setLoading(false);
     }
@@ -69,9 +82,6 @@ export default function RegisterPage() {
           }
         >
           <form className="form form--grid" onSubmit={handleSubmit}>
-            <Alert type="error" message={error} onClose={() => setError('')} />
-            <Alert type="success" message={success} />
-
             <Input
               id="userName"
               name="userName"
@@ -88,6 +98,7 @@ export default function RegisterPage() {
               value={form.password}
               onChange={handleChange}
               required
+              showPasswordToggle
             />
             <Input
               id="nombre"

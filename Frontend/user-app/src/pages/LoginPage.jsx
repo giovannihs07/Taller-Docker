@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import AppLayout from '../components/layout/AppLayout';
-import Alert from '../components/ui/Alert';
 import Button from '../components/ui/Button';
 import FormCard from '../components/ui/FormCard';
 import Input from '../components/ui/Input';
@@ -14,28 +14,44 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+
+  const showAlert = (icon, title, text) => {
+    Swal.fire({
+      icon,
+      title,
+      text,
+      confirmButtonColor: '#3b82f6',
+      background: '#1e293b',
+      color: '#f8fafc',
+      customClass: {
+        popup: 'sweetalert2-popup',
+        confirmButton: 'sweetalert2-confirm-btn',
+      },
+      didOpen: () => {
+        document.querySelector('.swal2-popup').style.borderRadius = '18px';
+      },
+    });
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    setError('');
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
-    setError('');
 
     try {
       await login(form);
+      showAlert('success', 'Inicio de sesión exitoso', 'Bienvenido al sistema.');
       navigate('/dashboard');
     } catch (err) {
-      if (err.status === 401) {
-        setError('Credenciales inválidas. El usuario no existe o la contraseña es incorrecta.');
-      } else {
-        setError(err.message || 'No se pudo iniciar sesión. Intenta de nuevo.');
-      }
+      const message = err.status === 401 || err.status === 404
+        ? 'El usuario no existe o las credenciales son inválidas.'
+        : err.message || 'El usuario no existe o las credenciales son inválidas.';
+
+      showAlert('error', 'Error de acceso', message);
     } finally {
       setLoading(false);
     }
@@ -54,8 +70,6 @@ export default function LoginPage() {
           }
         >
           <form className="form" onSubmit={handleSubmit}>
-            <Alert type="error" message={error} onClose={() => setError('')} />
-
             <Input
               id="userName"
               name="userName"

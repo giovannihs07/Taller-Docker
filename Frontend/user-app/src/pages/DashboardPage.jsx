@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import Swal from 'sweetalert2';
 import { userService } from '../api/userService';
 import AppLayout from '../components/layout/AppLayout';
-import Alert from '../components/ui/Alert';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { useAuth } from '../hooks/useAuth';
@@ -10,29 +10,44 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const [foundUser, setFoundUser] = useState(null);
   const [users, setUsers] = useState([]);
   const [listLoading, setListLoading] = useState(false);
-  const [listError, setListError] = useState('');
+
+  const showAlert = (icon, title, text) => {
+    Swal.fire({
+      icon,
+      title,
+      text,
+      confirmButtonColor: '#3b82f6',
+      background: '#1e293b',
+      color: '#f8fafc',
+      customClass: {
+        popup: 'sweetalert2-popup',
+        confirmButton: 'sweetalert2-confirm-btn',
+      },
+      didOpen: () => {
+        document.querySelector('.swal2-popup').style.borderRadius = '18px';
+      },
+    });
+  };
 
   const handleSearch = async (event) => {
     event.preventDefault();
     setLoading(true);
-    setError('');
     setFoundUser(null);
 
     try {
       const result = await userService.getByEmail(email.trim());
       setFoundUser(result);
     } catch (err) {
-      if (err.status === 409) {
-        setError(`Usuario no encontrado con el email: ${email.trim()}`);
-      } else if (err.status === 403) {
-        setError('No tienes permisos para consultar usuarios. Inicia sesión como administrador.');
-      } else {
-        setError(err.message || 'No se pudo consultar el usuario.');
-      }
+      const message = err.status === 409
+        ? 'El usuario no existe o las credenciales son inválidas.'
+        : err.status === 403
+          ? 'No tienes permisos para consultar usuarios. Inicia sesión como administrador.'
+          : 'El usuario no existe o las credenciales son inválidas.';
+
+      showAlert('error', 'No se pudo consultar', message);
     } finally {
       setLoading(false);
     }
@@ -40,18 +55,17 @@ export default function DashboardPage() {
 
   const handleListUsers = async () => {
     setListLoading(true);
-    setListError('');
     setUsers([]);
 
     try {
       const result = await userService.listAll();
       setUsers(result);
     } catch (err) {
-      if (err.status === 403) {
-        setListError('No tienes permisos para listar usuarios. Inicia sesión como administrador.');
-      } else {
-        setListError(err.message || 'No se pudo obtener la lista de usuarios.');
-      }
+      const message = err.status === 403
+        ? 'No tienes permisos para listar usuarios. Inicia sesión como administrador.'
+        : 'El usuario no existe o las credenciales son inválidas.';
+
+      showAlert('error', 'No se pudo cargar', message);
     } finally {
       setListLoading(false);
     }
@@ -75,8 +89,6 @@ export default function DashboardPage() {
             </p>
 
             <form className="form" onSubmit={handleSearch}>
-              <Alert type="error" message={error} onClose={() => setError('')} />
-
               <Input
                 id="searchEmail"
                 name="searchEmail"
@@ -86,7 +98,6 @@ export default function DashboardPage() {
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
-                  setError('');
                   setFoundUser(null);
                 }}
                 required
@@ -119,8 +130,6 @@ export default function DashboardPage() {
             <p className="dashboard__hint">
               Función disponible para administradores. Muestra todos los usuarios registrados.
             </p>
-
-            <Alert type="error" message={listError} onClose={() => setListError('')} />
 
             <Button onClick={handleListUsers} loading={listLoading}>
               Cargar usuarios
