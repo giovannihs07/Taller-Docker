@@ -1,12 +1,52 @@
-# React + Vite
+# UserApp - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación React para consumir los servicios del backend UserApp (Spring Boot).
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node.js 18+
+- Backend corriendo en `http://localhost:8080`
 
-## Expanding the ESLint configuration
+## Instalación
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+```
+
+## Desarrollo
+
+```bash
+npm run dev
+```
+
+La app estará en `http://localhost:5173`. Las peticiones a `/api` se redirigen al backend mediante proxy de Vite.
+
+## Credenciales de prueba (admin)
+
+- **Usuario:** Admin
+- **Contraseña:** Pass_987
+
+## Estructura del proyecto
+
+```
+src/
+├── api/           # Servicios HTTP (auth, users)
+├── components/    # Componentes reutilizables (UI y layout)
+├── config/        # Configuración (URL base de la API)
+├── context/       # Contexto de autenticación (AuthContext)
+├── hooks/         # Hooks personalizados (useAuth)
+├── pages/         # Páginas: Login, Register, Dashboard
+├── routes/        # Enrutamiento y rutas protegidas
+├── styles/        # Estilos globales
+└── utils/         # Utilidades (storage, manejo de errores)
+```
+
+## Variables de entorno
+
+Opcionalmente puedes definir:
+
+```
+VITE_API_BASE_URL=http://localhost:8080/api
+```
+
+Si no se define, se usa `/api` (proxy en desarrollo).
